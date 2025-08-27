@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact - My Weather App</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #fff;
+      background: #000;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 1s ease-in-out;
+    }
+    .overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.55);
+    }
+    .navbar {
+      text-align: center;
+      padding: 15px;
+      background: rgba(0,0,0,0.6);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .navbar a {
+      color: #fff;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .navbar a.active {
+      color: #ffd700;
+    }
+    .container {
+      position: relative;
+      z-index: 5;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      width: 90%;
+      max-width: 600px;
+      margin: 80px auto;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 15px;
+    }
+    form input, form textarea {
+      width: 90%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+    }
+    form button {
+      width: 95%;
+      margin-top: 10px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #ff9800;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+    form button:hover {
+      background: #e67e22;
+      transform: scale(1.03);
+    }
+    #status {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      transition: opacity 0.5s ease;
+    }
+    .container {
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+
+  <nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="forecast.html">Forecast</a>
+    <a href="about.html">About</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html" class="active">Contact</a>
+  </nav>
+
+  <div class="container">
+    <h1>📩 Contact Us</h1>
+    <p>Have feedback, feature requests, or bug reports? Drop a message below:</p>
+    <form onsubmit="handleSubmit(event)">
+      <input type="text" id="name" placeholder="Your Name" required />
+      <input type="email" id="email" placeholder="Your Email" required />
+      <textarea id="message" rows="5" placeholder="Your Message" required></textarea>
+      <button type="submit">Send Message</button>
+    </form>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const accessKey = "0Z7ANKd6xvgVlaGber2SFU0M3hADOBth9nzc3DYMLNI";
+    async function loadBackground() {
+      try {
+        const res = await fetch(
+          `https://api.unsplash.com/photos/random?query=communication,mail,weather&orientation=landscape&client_id=${accessKey}`
+        );
+        const data = await res.json();
+        document.body.style.backgroundImage = `url(${data.urls.full})`;
+      } catch (err) {
+        console.error("Error loading Unsplash background:", err);
+      }
+    }
+    function handleSubmit(e) {
+      e.preventDefault();
+      const status = document.getElementById("status");
+      status.style.opacity = 0;
+      setTimeout(() => {
+        status.innerHTML = "✅ Thank you, your message has been recorded .";
+        status.style.color = "#00ff88";
+        status.style.opacity = 1;
+      }, 300);
+      e.target.reset();
+    }
+    loadBackground();
+  </script>
+  <body data-page="contact">
+  <div class="overlay"></div>
+
+  <nav class="navbar">
+  </nav>
+  <div class="container">
+    <h1>📩 Contact Us</h1>
+    <form onsubmit="handleSubmit(event)">
+      +1234 5678
+    </form>
+  </div>
+</body>
+
+</body>
+</html>

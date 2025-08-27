@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Weather App</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body { 
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      text-align: center;
+      transition: background-image 1.2s ease-in-out; 
+      background-size: cover;
+      background-position: center;
+    }
+    .overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: -1;
+    }
+    .navbar { 
+      display: flex; justify-content: center; gap: 20px;
+      background: rgba(0,0,0,0.6); padding: 10px;
+      position: sticky; top: 0;
+    }
+    .navbar a {
+      color: #fff; text-decoration: none; padding: 8px 12px;
+      transition: background 0.3s;
+    }
+    .navbar a:hover, .navbar a.active {
+      background: rgba(255,255,255,0.2); border-radius: 6px;
+    }
+    .container {
+      margin-top: 40px;
+      padding: 20px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 10px;
+      display: inline-block;
+      animation: fadeIn 1s ease-in-out;
+    }
+    input, button {
+      padding: 8px 12px;
+      margin: 5px;
+      border-radius: 6px;
+      border: none;
+    }
+    button {
+      cursor: pointer;
+      background: #4cafef; color: white; font-weight: bold;
+      transition: transform 0.2s, background 0.3s;
+    }
+    button:hover { transform: scale(1.05); background: #1e90ff; }
+    .weather img { width: 64px; }
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(120px,1fr));
+      gap: 10px; margin-top: 10px;
+    }
+    .card {
+      background: rgba(255,255,255,0.15);
+      padding: 10px; border-radius: 8px;
+      backdrop-filter: blur(5px);
+      transition: transform 0.3s;
+    }
+    .card:hover { transform: scale(1.05); }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+
+  <nav class="navbar">
+    <a href="index.html" class="active">Home</a>
+    <a href="forecast.html">Forecast</a>
+    <a href="about.html">About</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+
+  <div class="container">
+    <h1>🌦 Weather App</h1>
+    <input list="cityList" id="cityInput" placeholder="Enter city name " />
+    <datalist id="cityList"></datalist>
+    <button id="goBtn">Get Weather</button>
+    <button id="locBtn">📍 My Location</button>
+    <div class="hint">Type a city or use 📍 to get weather at your current location</div>
+    <div id="weather" class="weather"></div>
+  </div>
+
+  <script>
+    const weatherApiKey = "ed28baec651a45f29b7103416252308"; // ✅ WeatherAPI key
+    const unsplashKey = "0Z7ANKd6xvgVlaGber2SFU0M3hADOBth9nzc3DYMLNI"; 
+
+    async function setBackground(query) {
+      try {
+        const res = await fetch(
+          `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&orientation=landscape&client_id=${unsplashKey}`
+        );
+        const data = await res.json();
+        if (data.results.length > 0) {
+          const imgUrl = data.results[0].urls.full;
+          document.body.style.backgroundImage = `url('${imgUrl}')`;
+        } else {
+          document.body.style.backgroundImage = `url('https://source.unsplash.com/1600x900/?nature,sky')`; // fallback
+        }
+      } catch (err) {
+        console.error("Unsplash error:", err);
+      }
+    }
+
+    async function suggestCities(query) {
+      if (query.length < 3) return;
+      try {
+        const res = await fetch(`https://api.weatherapi.com/v1/search.json?key=${weatherApiKey}&q=${encodeURIComponent(query)}`);
+        const cities = await res.json();
+        document.getElementById("cityList").innerHTML = cities.map(c =>
+          `<option value="${c.name}, ${c.country}">`
+        ).join("");
+      } catch (err) { console.error(err); }
+    }
+    document.getElementById("cityInput").addEventListener("input", e => suggestCities(e.target.value));
+
+    async function getWeather(cityOrCoords) {
+      const weatherDiv = document.getElementById("weather");
+      weatherDiv.innerHTML = "<p>Loading…</p>";
+      try {
+        const url = `https://api.weatherapi.com/v1/current.json?key=${weatherApiKey}&q=${encodeURIComponent(cityOrCoords)}&aqi=yes`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("City not found ❌");
+        const data = await res.json();
+
+        const condition = data.current.condition.text;
+        setBackground(`${data.location.name} ${condition}`);
+
+        weatherDiv.innerHTML = `
+          <h2>${data.location.name}, ${data.location.country}</h2>
+          <p>🕒 ${data.location.localtime}</p>
+          <img src="https:${data.current.condition.icon}" alt="${condition}" />
+          <p style="font-size:22px;font-weight:bold;">🌡 ${data.current.temp_c} °C</p>
+          <p>${condition}</p>
+          <div class="details">
+            <div class="card"><span class="label">Feels Like:</span> ${data.current.feelslike_c} °C</div>
+            <div class="card"><span class="label">Humidity:</span> ${data.current.humidity}%</div>
+            <div class="card"><span class="label">Wind:</span> ${data.current.wind_kph} kph</div>
+            <div class="card"><span class="label">Pressure:</span> ${data.current.pressure_mb} mb</div>
+            <div class="card"><span class="label">UV Index:</span> ${data.current.uv}</div>
+            <div class="card"><span class="label">Visibility:</span> ${data.current.vis_km} km</div>
+          </div>
+          <p style="margin-top:15px;font-size:13px;">Last Updated: ${data.current.last_updated}</p>
+        `;
+      } catch (err) {
+        weatherDiv.innerHTML = `<p>❌ ${err.message}</p>`;
+      }
+    }
+
+    document.getElementById("goBtn").addEventListener("click", () => {
+      const city = document.getElementById("cityInput").value.trim();
+      if (city) getWeather(city);
+    });
+    document.getElementById("cityInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        const city = document.getElementById("cityInput").value.trim();
+        if (city) getWeather(city);
+      }
+    });
+    document.getElementById("locBtn").addEventListener("click", () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            getWeather(`${pos.coords.latitude},${pos.coords.longitude}`);
+          },
+          () => alert("⚠️ Location access denied.")
+        );
+      }
+    });
+    window.onload = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => getWeather(`${pos.coords.latitude},${pos.coords.longitude}`),
+          () => getWeather("Delhi,India")
+        );
+      } else {
+        getWeather("Delhi,India");
+      }
+    };
+  </script>
+  <body data-page="home">
+  <div class="overlay"></div>
+
+  <nav class="navbar">
+  </nav>
+
+  <div class="container">
+    <h1>Welcome to Weather Hub</h1>
+    <p>Your live forecast with stunning backgrounds 🌍</p>
+  </div>
+
+</body>
+
+</body>
+</html>
